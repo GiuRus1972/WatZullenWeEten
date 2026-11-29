@@ -29,7 +29,7 @@ main{max-width:1300px;margin:0 auto;padding:18px 16px 40px}
 .bar strong{color:var(--on);font-size:1.15rem;font-weight:800;background:var(--mint);border:2px solid var(--ink);border-radius:10px;padding:4px 12px}
 .ghost{background:var(--surface);color:var(--ink)}
 label.me{display:flex;gap:6px;align-items:center;color:var(--ink);font-weight:600}
-input[type=text],select{font:inherit;padding:8px 10px;border:2px solid var(--ink);border-radius:10px;background:var(--surface);color:var(--ink);width:100%}
+input[type=text],input[type=password],select{font:inherit;padding:8px 10px;border:2px solid var(--ink);border-radius:10px;background:var(--surface);color:var(--ink);width:100%}
 input[type=checkbox]{accent-color:var(--ink);width:18px;height:18px}
 label.me select{width:11em;font-weight:600}
 .week{display:grid;gap:16px;grid-template-columns:1fr}
@@ -136,6 +136,16 @@ html[data-theme=dark] .day.today h2{border-color:var(--on)}
 </section>
 </main>
 
+<dialog id="pwDlg">
+  <form id="pwForm">
+    <h2>Instellingen</h2>
+    <label for="pw" style="font-weight:600">Wachtwoord</label>
+    <input type="password" id="pw" inputmode="numeric" autocomplete="off" style="margin-top:6px">
+    <p class="err" id="pwErr" role="alert" hidden>Onjuist wachtwoord.</p>
+    <div class="row"><button type="button" class="ghost" id="pwCancel">Annuleren</button><button>Openen</button></div>
+  </form>
+</dialog>
+
 <dialog id="dlg">
   <form method="dialog" id="pForm">
     <h2 id="dlgTitle"></h2>
@@ -238,7 +248,9 @@ $('who').onchange=e=>ls('who',e.target.value);
 function tab(w){$('vCal').hidden=w!=='cal';$('vDish').hidden=w!=='dish';$('vSet').hidden=w!=='set';$('tCal').setAttribute('aria-pressed',w==='cal');$('tDish').setAttribute('aria-pressed',w==='dish');$('tSet').setAttribute('aria-pressed',w==='set')}
 $('tTheme').setAttribute('aria-pressed',document.documentElement.dataset.theme==='dark');
 $('tTheme').onclick=()=>{const d=document.documentElement.dataset.theme!=='dark';document.documentElement.dataset.theme=d?'dark':'light';ls('theme',d?'dark':'light');$('tTheme').setAttribute('aria-pressed',d)};
-$('tCal').onclick=()=>tab('cal');$('tDish').onclick=()=>tab('dish');$('tSet').onclick=()=>tab('set');
+$('tCal').onclick=()=>tab('cal');$('tDish').onclick=()=>tab('dish');$('tSet').onclick=()=>{$('pw').value='';$('pwErr').hidden=true;$('pwDlg').showModal();$('pw').focus()};
+$('pwCancel').onclick=()=>$('pwDlg').close();
+$('pwForm').onsubmit=e=>{e.preventDefault();if($('pw').value==='9999'){$('pwDlg').close();tab('set')}else{$('pwErr').hidden=false;$('pw').select()}};
 $('who').value=ls('who')||'';if(!$('who').value)$('who').value='';$('parent').checked=ls('parent')==='1';
 
 // ---- GitHub Gist-synchronisatie ----
