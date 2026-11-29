@@ -183,7 +183,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.add&&isPast(t.dataset.add))return;
   if(t.dataset.add){ if(!$('who').value.trim()){$('who').focus();showMsg('Kies eerst je naam.');return}
     slot={date:t.dataset.add,meal:t.dataset.m};
-    const dishes=S.dishes.filter(d=>d.cats.includes(slot.meal));
+    const dishes=S.dishes.filter(d=>d.cats.includes(slot.meal)).sort((a,b)=>a.name.localeCompare(b.name,'nl',{sensitivity:'base'}));
     $('dlgTitle').textContent=MEALS.find(x=>x[0]===slot.meal)[1]+' – '+new Date(slot.date+'T12:00').toLocaleDateString('nl-BE',{weekday:'long',day:'numeric',month:'long'});
     $('dlgChips').innerHTML=dishes.map(d=>`<button type="button" class="chip" data-fill="${esc(d.name)}">${esc(d.name)}</button>`).join('');
     $('dlgHint').textContent=dishes.length?'':'Nog geen gerechten in deze categorie – typ er zelf een.';
