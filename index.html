@@ -51,6 +51,7 @@ li.p small{display:block;color:inherit;opacity:.85}
 .x:active{transform:none}
 .pick{background:var(--yellow);padding:3px 8px;font-size:.85rem;box-shadow:2px 2px 0 var(--ink)}
 .add{margin-top:8px;width:100%;background:#e4e4e4}
+#dSubmit,#vSet button{background:#e4e4e4;color:var(--on)}
 .empty{color:var(--mute);font-size:.9rem;margin:0}
 .slot p.empty{background:var(--yellow);color:var(--on);border:2px solid var(--ink);border-radius:8px;padding:5px 8px;font-weight:500}
 .dishes{max-width:640px;display:grid;gap:18px}
@@ -85,6 +86,7 @@ html[data-theme=dark] .day.today h2{border-color:var(--on)}
   <nav>
     <button id="tCal" aria-pressed="true">Weekkalender</button>
     <button id="tDish" aria-pressed="false">Gerechten</button>
+    <button id="tSet" aria-pressed="false">Instellingen</button>
     <button id="tTheme" aria-pressed="false">Donkere modus</button>
   </nav>
 </header>
@@ -115,6 +117,10 @@ html[data-theme=dark] .day.today h2{border-color:var(--on)}
       <p class="err" id="dErr" role="alert" hidden></p>
     </form>
     <div class="box"><div id="dList"></div></div>
+  </div>
+</section>
+<section id="vSet" hidden>
+  <div class="dishes">
     <div class="box"><strong>Back-up</strong>
       <p class="empty">Alles staat in de browser van deze laptop. Maak af en toe een back-up.</p>
       <div class="row" style="justify-content:flex-start"><button type="button" id="exp">Back-up opslaan</button><button type="button" class="ghost" id="imp">Back-up terugzetten</button><input type="file" id="file" accept=".json" hidden></div>
@@ -229,10 +235,10 @@ $('file').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text
 $('prev').onclick=()=>{offset--;render()};$('next').onclick=()=>{offset++;render()};$('now').onclick=()=>{offset=0;render()};
 $('parent').onchange=e=>{ls('parent',e.target.checked?'1':'0');render()};
 $('who').onchange=e=>ls('who',e.target.value);
-function tab(w){$('vCal').hidden=w!=='cal';$('vDish').hidden=w!=='dish';$('tCal').setAttribute('aria-pressed',w==='cal');$('tDish').setAttribute('aria-pressed',w==='dish')}
+function tab(w){$('vCal').hidden=w!=='cal';$('vDish').hidden=w!=='dish';$('vSet').hidden=w!=='set';$('tCal').setAttribute('aria-pressed',w==='cal');$('tDish').setAttribute('aria-pressed',w==='dish');$('tSet').setAttribute('aria-pressed',w==='set')}
 $('tTheme').setAttribute('aria-pressed',document.documentElement.dataset.theme==='dark');
 $('tTheme').onclick=()=>{const d=document.documentElement.dataset.theme!=='dark';document.documentElement.dataset.theme=d?'dark':'light';ls('theme',d?'dark':'light');$('tTheme').setAttribute('aria-pressed',d)};
-$('tCal').onclick=()=>tab('cal');$('tDish').onclick=()=>tab('dish');
+$('tCal').onclick=()=>tab('cal');$('tDish').onclick=()=>tab('dish');$('tSet').onclick=()=>tab('set');
 $('who').value=ls('who')||'';if(!$('who').value)$('who').value='';$('parent').checked=ls('parent')==='1';
 
 // ---- GitHub Gist-synchronisatie ----
