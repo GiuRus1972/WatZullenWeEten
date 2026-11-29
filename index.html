@@ -17,7 +17,8 @@ header{background:var(--yellow);color:var(--on);border-bottom:3px solid var(--in
 h1{margin:0;font-size:1.7rem;font-weight:800;letter-spacing:-.02em}
 .brand{display:flex;align-items:center;gap:12px}
 .brand svg{width:50px;height:50px;flex:none;border:2.5px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--ink)}
-nav{display:flex;gap:8px}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:640px){nav{width:100%;display:grid;grid-template-columns:1fr 1fr}nav button{padding:9px 6px}}
 button{font:inherit;font-weight:600;cursor:pointer;border:2px solid var(--ink);border-radius:10px;padding:7px 12px;background:var(--pink);color:var(--on);box-shadow:3px 3px 0 var(--ink);transition:transform .08s,box-shadow .08s}
 button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #3b6bff;outline-offset:2px}
