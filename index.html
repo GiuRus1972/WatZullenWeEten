@@ -22,8 +22,8 @@ nav{display:flex;flex-wrap:wrap;gap:8px}
 button{font:inherit;font-weight:600;cursor:pointer;border:2px solid var(--ink);border-radius:10px;padding:7px 12px;background:var(--pink);color:var(--on);box-shadow:3px 3px 0 var(--ink);transition:transform .08s,box-shadow .08s}
 button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #3b6bff;outline-offset:2px}
-nav button{background:var(--surface);color:var(--ink)}
-nav button[aria-pressed=true]{background:var(--pink);color:var(--on)}
+nav button{background:#e4e4e4;color:var(--on)}
+nav button[aria-pressed=true]{background:#b3b3b3;color:var(--on);font-weight:800;box-shadow:inset 0 0 0 2px var(--ink),3px 3px 0 var(--ink)}
 main{max-width:1300px;margin:0 auto;padding:18px 16px 40px}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
 .bar .sp{flex:1}
@@ -52,7 +52,7 @@ li.p small{display:block;color:inherit;opacity:.85}
 .x:active{transform:none}
 .pick{background:var(--yellow);padding:3px 8px;font-size:.85rem;box-shadow:2px 2px 0 var(--ink)}
 .add{margin-top:8px;width:100%;background:#e4e4e4}
-#dSubmit,#vSet button{background:#e4e4e4;color:var(--on)}
+#dSubmit,#now,#vSet button{background:#e4e4e4;color:var(--on)}
 .empty{color:var(--mute);font-size:.9rem;margin:0}
 .slot p.empty{background:var(--yellow);color:var(--on);border:2px solid var(--ink);border-radius:8px;padding:5px 8px;font-weight:500}
 .dishes{max-width:640px;display:grid;gap:18px}
