@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='14' fill='%23f0505f'/%3E%3Ccircle cx='60' cy='60' r='34' fill='%23fff'/%3E%3C/svg%3E">
+<script>try{if(localStorage.getItem('theme')==='light')document.documentElement.dataset.theme='light'}catch{}</script>
+<title>Wat zullen we eten?</title>
+<meta name="theme-color" content="#4a0825">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#4a0825;--hdr:#3b061e;--card:#5d1237;--inner:rgba(255,255,255,.07);--line:rgba(255,255,255,.16);--ink:#fff;--mute:#e2b8c7;--coral:#f0505f;--coral-h:#ff6a78;--ban:#f7b9b9;--bantx:#4a0825;--field:#fff;--fieldtx:#3a0a1d;--on:#2a0a18;--green:#c7f0d8;--yellow:#fff1b3;--blue:#bfe3ff;--past-bg:#f4eff1;--past-tx:#8c7b84;--bd2:rgba(255,255,255,.85);--navon:#fff;--navontx:#4a0825;--err:#ff3b3b;--dk:#3b061e;--dk-h:#52102f}
+html[data-theme=light]{--bg:#fff4f5;--hdr:#fff;--card:#fff;--inner:#fbeaee;--line:#efc9d3;--ink:#4a0825;--mute:#8d5f70;--bd2:#4a0825;--navon:#4a0825;--navontx:#fff;--past-bg:#f1e6ea;--dk:#4a0825;--dk-h:#6a1236}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "DM Sans",system-ui,sans-serif}
+.banner{background:var(--ban);color:var(--bantx);text-align:center;font-size:.85rem;font-weight:500;padding:6px 12px;text-transform:capitalize}
+header{background:var(--hdr);border-bottom:1px solid var(--line);padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:1.5rem;font-weight:700;letter-spacing:-.02em}
+.brand{display:flex;align-items:center;gap:12px}
+.brand svg{width:46px;height:46px;flex:none;border-radius:14px}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:640px){nav{width:100%;display:grid;grid-template-columns:1fr 1fr}nav button{padding:10px 6px}}
+button{font:inherit;font-weight:600;cursor:pointer;border:1.5px solid var(--coral);border-radius:999px;padding:8px 18px;background:var(--coral);color:#fff;transition:background .15s,transform .08s}
+button:hover{background:var(--coral-h);border-color:var(--coral-h)}
+button:active{transform:scale(.97)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ban);outline-offset:2px}
+.ghost,nav button{background:transparent;color:var(--ink);border-color:var(--bd2)}
+.ghost:hover,nav button:hover{background:var(--inner);border-color:var(--bd2)}
+nav button[aria-pressed=true]{background:var(--navon);color:var(--navontx);border-color:var(--navon)}
+main{max-width:1300px;margin:0 auto;padding:20px 16px 48px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:20px}
+.bar .sp{flex:1}
+.bar strong{font-weight:700;background:var(--inner);border:1px solid var(--line);border-radius:999px;padding:6px 16px}
+label.me{display:flex;gap:8px;align-items:center;font-weight:500}
+input[type=text],input[type=password],select{font:inherit;padding:9px 14px;border:1.5px solid transparent;border-radius:12px;background:var(--field);color:var(--fieldtx);width:100%}
+html[data-theme=light] input[type=text],html[data-theme=light] input[type=password],html[data-theme=light] select{border-color:var(--line)}
+input[type=checkbox]{accent-color:var(--coral);width:18px;height:18px}
+label.me select{width:11em;font-weight:600;border-radius:999px}
+.week{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:960px){.week{grid-template-columns:repeat(7,1fr)}}
+.day{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:12px}
+.day h2{margin:0 0 10px;font-size:1.05rem;font-weight:700}
+.day h2 small{color:var(--mute);font-weight:400;margin-left:6px}
+.day.today{border:2px solid var(--coral)}
+.day.today h2{display:inline-block;background:var(--coral);color:#fff;border-radius:999px;padding:2px 12px}
+.day.today h2 small{color:#fff}
+.slot{background:var(--inner);border-radius:16px;padding:10px;margin-top:8px}
+.slot h3{margin:0 0 6px;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+li.p{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;padding:7px 12px;border-radius:14px;background:var(--green);color:var(--on)}
+li.p.win{background:var(--blue)}
+li.p b{font-weight:700}
+.slot li.p b{font-family:Caveat,"Segoe Script","Brush Script MT",cursive;font-size:1.35rem;font-weight:700;line-height:1.1}
+li.p small{display:block;color:inherit;opacity:.8}
+.x{background:transparent;border:0;color:inherit;padding:2px 8px;font-size:1.1rem}
+.x:hover{background:rgba(0,0,0,.08);border-color:transparent}
+.pick{padding:3px 12px;font-size:.85rem}
+.add{margin-top:8px;width:100%;background:var(--dk);border-color:var(--dk);color:#fff}
+.add:hover{background:var(--dk-h);border-color:var(--dk-h)}
+.empty{color:var(--mute);font-size:.9rem;margin:0}
+.slot p.empty{background:var(--yellow);color:var(--on);border-radius:14px;padding:7px 12px;font-weight:500}
+.dishes{max-width:640px;display:grid;gap:18px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px}
+.cats{display:flex;gap:16px;flex-wrap:wrap;margin:12px 0;font-weight:500}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.chip{background:var(--inner);color:var(--ink);border:1px solid var(--line);padding:5px 14px}
+.chip:hover{background:var(--coral);border-color:var(--coral);color:#fff}
+.tag{font-size:.78rem;background:var(--inner);border:1px solid var(--line);border-radius:999px;padding:0 9px;color:var(--ink);margin-left:6px}
+li.p .tag{background:rgba(0,0,0,.08);border-color:transparent;color:inherit}
+.box h3{margin:14px 0 6px;font-weight:700}
+dialog{border:1px solid var(--line);border-radius:24px;padding:20px;width:min(92vw,420px);color:var(--ink);background:var(--card)}
+dialog::backdrop{background:rgba(25,0,12,.72)}
+dialog h2{margin:0 0 12px;font-weight:700}
+.row{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+p.err,.empty.err{background:var(--err);color:#fff;border-radius:14px;padding:9px 14px;font-size:1.15rem;font-weight:700;margin:10px 0 0}
+#toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:50;max-width:min(92vw,560px);background:var(--err);color:#fff;border:2px solid #fff;border-radius:18px;padding:14px 20px;font-size:1.25rem;font-weight:700;text-align:center;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.day.past h2,.day.past h2 small{color:var(--mute)}
+.day.past li.p,.day.past li.p.win{background:var(--past-bg);color:var(--past-tx)}
+.day.past li.p small{color:var(--past-tx);opacity:1}
+.day.past .slot p.empty{background:var(--past-bg);color:var(--past-tx)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="banner" id="banner"></div>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 120 120" role="img" aria-label="Logo: bord met vork en lepel"><rect width="120" height="120" rx="14" fill="#f0505f"/><circle cx="60" cy="60" r="34" fill="#fff" stroke="#4a0825" stroke-width="4"/><circle cx="60" cy="60" r="24" fill="none" stroke="#f7b9b9" stroke-width="2"/><text x="60" y="72" text-anchor="middle" font-size="34" font-weight="700" fill="#f0505f" font-family="DM Sans,system-ui,sans-serif">?</text><path d="M10 28V44Q10 51 16 51Q22 51 22 44V28M16 28V51M16 51V94" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><ellipse cx="106" cy="40" rx="7" ry="11" fill="none" stroke="#fff" stroke-width="3"/><path d="M106 51V94" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
+    <h1>Wat zullen we eten?</h1>
+  </div>
+  <nav>
+    <button id="tCal" aria-pressed="true">Weekkalender</button>
+    <button id="tDish" aria-pressed="false">Gerechten</button>
+    <button id="tSet" aria-pressed="false">Instellingen</button>
+    <button id="tTheme" aria-pressed="false">Lichte modus</button>
+  </nav>
+</header>
+<main>
+<section id="vCal">
+  <div class="bar">
+    <button class="ghost" id="prev" aria-label="Vorige week">‹</button>
+    <strong id="weekLabel"></strong>
+    <button class="ghost" id="next" aria-label="Volgende week">›</button>
+    <button class="ghost" id="now">Deze week</button>
+    <span class="sp"></span>
+    <label class="me">Jouw naam <select id="who"><option value="">Kies je naam</option><option>Ivan</option><option>Cristian</option><option>Sabrina</option><option>Giuseppe</option></select></label>
+    <label class="me"><input type="checkbox" id="parent"> Ouder-modus</label>
+  </div>
+  <div class="week" id="week"></div>
+</section>
+<section id="vDish" hidden>
+  <div class="dishes">
+    <form class="box" id="dishForm">
+      <strong id="fTitle">Nieuw gerecht</strong>
+      <input type="text" id="dName" placeholder="Naam van het gerecht" style="margin-top:8px">
+      <div class="cats">
+        <label><input type="checkbox" name="c" value="ontbijt"> Ontbijt</label>
+        <label><input type="checkbox" name="c" value="lunch"> Lunch</label>
+        <label><input type="checkbox" name="c" value="avondmaal"> Avondmaal</label>
+      </div>
+      <div class="row" style="justify-content:flex-start;margin-top:0"><button id="dSubmit">Gerecht opslaan</button><button type="button" class="ghost" id="dCancel" hidden>Annuleren</button></div>
+      <p class="err" id="dErr" role="alert" hidden></p>
+    </form>
+    <div class="box"><div id="dList"></div></div>
+  </div>
+</section>
+<section id="vSet" hidden>
+  <div class="dishes">
+    <div class="box"><strong>Back-up</strong>
+      <p class="empty">Alles staat in de browser van deze laptop. Maak af en toe een back-up.</p>
+      <div class="row" style="justify-content:flex-start"><button type="button" id="exp">Back-up opslaan</button><button type="button" class="ghost" id="imp">Back-up terugzetten</button><input type="file" id="file" accept=".json" hidden></div>
+    </div>
+    <div class="box"><strong>Opslaan in GitHub Gist</strong>
+      <p class="empty">Optioneel. Je gegevens worden dan automatisch bewaard in een geheime gist op jouw GitHub-account.</p>
+      <label class="me" style="margin-top:8px">Token <input type="text" id="gTok" placeholder="ghp_..." autocomplete="off" style="width:100%"></label>
+      <label class="me" style="margin-top:8px">Gist-ID <input type="text" id="gId" placeholder="leeg laten = nieuwe gist aanmaken" autocomplete="off" style="width:100%"></label>
+      <div class="row" style="justify-content:flex-start"><button type="button" id="gSave">Verbinden en synchroniseren</button><button type="button" class="ghost" id="gOff">Loskoppelen</button></div>
+      <p class="empty" id="gStat" role="status"></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<dialog id="pwDlg">
+  <form id="pwForm">
+    <h2>Instellingen</h2>
+    <label for="pw" style="font-weight:600">Wachtwoord</label>
+    <input type="password" id="pw" inputmode="numeric" autocomplete="off" style="margin-top:6px">
+    <p class="err" id="pwErr" role="alert" hidden>Onjuist wachtwoord.</p>
+    <div class="row"><button type="button" class="ghost" id="pwCancel">Annuleren</button><button>Openen</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg">
+  <form method="dialog" id="pForm">
+    <h2 id="dlgTitle"></h2>
+    <div class="chips" id="dlgChips"></div>
+    <input type="text" id="pDish" placeholder="Gerecht (kies hierboven of typ zelf)">
+    <p class="empty" id="dlgHint"></p>
+    <p class="err" id="pErr" role="alert" hidden></p>
+    <div class="row"><button type="button" class="ghost" id="cancel">Annuleren</button><button>Voorstel toevoegen</button></div>
+  </form>
+</dialog>
+
+<div id="toast" role="alert" hidden></div>
+<script>
+const MEALS=[['ontbijt','Ontbijt'],['lunch','Lunch'],['avondmaal','Avondmaal']];
+const DAYS=['Maandag','Dinsdag','Woensdag','Donderdag','Vrijdag','Zaterdag','Zondag'];
+const KEY='wat-zullen-we-eten';
+let S={dishes:[],proposals:[],final:{}}, offset=0, slot=null;
+try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
+const $=id=>document.getElementById(id);
+let toastT;
+function showMsg(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,6000)}
+document.addEventListener('DOMContentLoaded',()=>{$('toast').onclick=()=>$('toast').hidden=true});
+const store=(push=true)=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{showMsg('Opslaan in de browser lukt niet.')}render();if(push)schedulePush()};
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{}};
+const id=()=>Math.random().toString(36).slice(2,10);
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const asArr=v=>Array.isArray(v)?v:v?[v]:[];
+const isPast=ds=>ds<iso(new Date());
+function monday(o){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7)+o*7);return d}
+
+function render(){
+  $('banner').textContent='Vandaag · '+new Date().toLocaleDateString('nl-BE',{weekday:'long',day:'numeric',month:'long'});
+  const m=monday(offset), end=new Date(m);end.setDate(m.getDate()+6);
+  const f=d=>d.toLocaleDateString('nl-BE',{day:'numeric',month:'short'});
+  $('weekLabel').textContent=`${f(m)} – ${f(end)}`;
+  const parent=$('parent').checked, today=iso(new Date());
+  $('week').innerHTML=DAYS.map((n,i)=>{
+    const d=new Date(m);d.setDate(m.getDate()+i);const ds=iso(d), past=ds<today;
+    return `<article class="day ${ds===today?'today':''} ${past?'past':''}"><h2>${n}<small>${f(d)}</small></h2>`+MEALS.map(([k,l])=>{
+      const ps=S.proposals.filter(p=>p.date===ds&&p.meal===k), wins=asArr(S.final[ds+'|'+k]);
+      return `<div class="slot ${ps.length?'vol':'leeg'}"><h3>${l}</h3>${ps.length?'<ul>'+ps.map(p=>`<li class="p ${wins.includes(p.id)?'win':''}"><span><b>${esc(p.dish)}</b><small>${wins.includes(p.id)?'Bevestigd · ':''}${esc(p.who)}</small></span><span>${parent&&!past?`<button class="pick" data-pick="${p.id}" data-d="${ds}" data-m="${k}">${wins.includes(p.id)?'Ongedaan maken':'Bevestig'}</button>`:''}${past?'':`<button class="x" data-del="${p.id}" aria-label="Verwijder voorstel">×</button>`}</span></li>`).join('')+'</ul>':'<p class="empty">Nog geen voorstel</p>'}${past?'':`<button class="add" data-add="${ds}" data-m="${k}">+ Voorstel</button>`}</div>`}).join('')+'</article>';
+  }).join('');
+  $('dList').innerHTML=MEALS.map(([k,l])=>{
+    const ds=S.dishes.filter(d=>d.cats.includes(k)).sort((a,b)=>a.name.localeCompare(b.name));
+    return `<h3>${l} <span class="tag">${ds.length}</span></h3>`+(ds.length?'<ul>'+ds.map(d=>`<li class="p"><span>${esc(d.name)}${d.cats.filter(c=>c!==k).map(c=>`<span class="tag">ook ${c}</span>`).join('')}</span><span><button class="x" data-edit="${d.id}" aria-label="Pas gerecht aan">✎</button><button class="x" data-rm="${d.id}" aria-label="Verwijder gerecht">×</button></span></li>`).join('')+'</ul>':'<p class="empty">Nog geen gerechten.</p>');
+  }).join('');
+}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button'); if(!t) return;
+  if(t.dataset.add&&isPast(t.dataset.add))return;
+  if(t.dataset.add){ if(!$('who').value.trim()){$('who').focus();showMsg('Kies eerst je naam.');return}
+    slot={date:t.dataset.add,meal:t.dataset.m};
+    const dishes=S.dishes.filter(d=>d.cats.includes(slot.meal)).sort((a,b)=>a.name.localeCompare(b.name,'nl',{sensitivity:'base'}));
+    $('dlgTitle').textContent=MEALS.find(x=>x[0]===slot.meal)[1]+' – '+new Date(slot.date+'T12:00').toLocaleDateString('nl-BE',{weekday:'long',day:'numeric',month:'long'});
+    $('dlgChips').innerHTML=dishes.map(d=>`<button type="button" class="chip" data-fill="${esc(d.name)}">${esc(d.name)}</button>`).join('');
+    $('dlgHint').textContent=dishes.length?'':'Nog geen gerechten in deze categorie – typ er zelf een.';
+    $('pDish').value='';$('pErr').hidden=true;$('dlg').showModal();}
+  if(t.dataset.fill){$('pDish').value=t.dataset.fill}
+  if(t.dataset.del){const pid=t.dataset.del;const pp=S.proposals.find(x=>x.id===pid);if(pp&&isPast(pp.date))return;S.proposals=S.proposals.filter(p=>p.id!==pid);for(const k in S.final){S.final[k]=asArr(S.final[k]).filter(x=>x!==pid);if(!S.final[k].length)delete S.final[k]}store()}
+  if(t.dataset.rm && confirm('Gerecht verwijderen?')){S.dishes=S.dishes.filter(d=>d.id!==t.dataset.rm);if(editId===t.dataset.rm)stopEdit();store()}
+  if(t.dataset.edit){const d=S.dishes.find(x=>x.id===t.dataset.edit);if(!d)return;
+    editId=d.id;$('dName').value=d.name;
+    document.querySelectorAll('[name=c]').forEach(c=>c.checked=d.cats.includes(c.value));
+    $('fTitle').textContent='Gerecht aanpassen';$('dSubmit').textContent='Wijzigingen opslaan';$('dCancel').hidden=false;$('dErr').hidden=true;
+    $('dishForm').scrollIntoView({behavior:'smooth',block:'center'});$('dName').focus()}
+  if(t.dataset.pick){if(isPast(t.dataset.d))return;const k=t.dataset.d+'|'+t.dataset.m,a=asArr(S.final[k]);S.final[k]=a.includes(t.dataset.pick)?a.filter(x=>x!==t.dataset.pick):[...a,t.dataset.pick];if(!S.final[k].length)delete S.final[k];store()}
+});
+$('cancel').onclick=()=>$('dlg').close();
+$('pForm').addEventListener('submit',e=>{
+  const who=$('who').value.trim(), dish=$('pDish').value.trim(); ls('who',who);
+  if(!dish){e.preventDefault();$('pErr').textContent='Kies een gerecht of typ er zelf een.';$('pErr').hidden=false;$('pDish').focus();return}
+  S.proposals.push({id:id(),date:slot.date,meal:slot.meal,dish,who});store()
+});
+$('pDish').addEventListener('input',()=>$('pErr').hidden=true);
+let editId=null;
+function stopEdit(){editId=null;$('dishForm').reset();$('fTitle').textContent='Nieuw gerecht';$('dSubmit').textContent='Gerecht opslaan';$('dCancel').hidden=true;$('dErr').hidden=true}
+$('dCancel').onclick=stopEdit;
+$('dishForm').onsubmit=e=>{e.preventDefault();
+  const name=$('dName').value.trim(), cats=[...document.querySelectorAll('[name=c]:checked')].map(c=>c.value);
+  const fout=!name?'Vul de naam van het gerecht in.':!cats.length?'Kies minstens één categorie.':'';
+  $('dErr').textContent=fout;$('dErr').hidden=!fout; if(fout){if(!name)$('dName').focus();return}
+  const same=S.dishes.find(d=>d.name.toLowerCase()===name.toLowerCase()&&d.id!==editId);
+  if(editId){
+    if(same){$('dErr').textContent='Er bestaat al een gerecht met deze naam.';$('dErr').hidden=false;return}
+    const d=S.dishes.find(x=>x.id===editId);
+    if(d){const oud=d.name.toLowerCase();
+      S.proposals.forEach(p=>{if(p.dish.trim().toLowerCase()===oud&&!isPast(p.date))p.dish=name});
+      d.name=name;d.cats=cats}
+  } else if(same) same.cats=[...new Set([...same.cats,...cats])];
+  else S.dishes.push({id:id(),name,cats});
+  stopEdit();store()};
+$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.download='wat-zullen-we-eten-backup.json';a.click()};
+$('imp').onclick=()=>$('file').click();
+$('file').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!Array.isArray(j.dishes))throw 0;
+  if(confirm('Huidige gegevens vervangen door de back-up?')){S={dishes:j.dishes,proposals:j.proposals||[],final:j.final||{}};store()}}catch{showMsg('Dit is geen geldige back-up.')}e.target.value=''};
+$('prev').onclick=()=>{offset--;render()};$('next').onclick=()=>{offset++;render()};$('now').onclick=()=>{offset=0;render()};
+$('parent').onchange=e=>{ls('parent',e.target.checked?'1':'0');render()};
+$('who').onchange=e=>ls('who',e.target.value);
+function tab(w){$('vCal').hidden=w!=='cal';$('vDish').hidden=w!=='dish';$('vSet').hidden=w!=='set';$('tCal').setAttribute('aria-pressed',w==='cal');$('tDish').setAttribute('aria-pressed',w==='dish');$('tSet').setAttribute('aria-pressed',w==='set')}
+$('tTheme').setAttribute('aria-pressed',document.documentElement.dataset.theme==='light');
+$('tTheme').onclick=()=>{const l=document.documentElement.dataset.theme!=='light';document.documentElement.dataset.theme=l?'light':'dark';ls('theme',l?'light':'dark');$('tTheme').setAttribute('aria-pressed',l)};
+$('tCal').onclick=()=>tab('cal');$('tDish').onclick=()=>tab('dish');$('tSet').onclick=()=>{$('pw').value='';$('pwErr').hidden=true;$('pwDlg').showModal();$('pw').focus()};
+$('pwCancel').onclick=()=>$('pwDlg').close();
+$('pwForm').onsubmit=e=>{e.preventDefault();if($('pw').value==='9999'){$('pwDlg').close();tab('set')}else{$('pwErr').hidden=false;$('pw').select()}};
+$('who').value=ls('who')||'';if(!$('who').value)$('who').value='';$('parent').checked=ls('parent')==='1';
+
+// ---- GitHub Gist-synchronisatie ----
+const GF='wat-zullen-we-eten.json';
+let G={token:'',gist:''}; try{G={...G,...JSON.parse(localStorage.getItem('wzwe-gist')||'{}')}}catch{}
+const saveG=()=>{try{localStorage.setItem('wzwe-gist',JSON.stringify(G))}catch{}};
+const stat=t=>{$('gStat').textContent=t;$('gStat').classList.toggle('err',/mislukt|Vul een/.test(t))};
+async function gh(path,method='GET',body){
+  const r=await fetch('https://api.github.com'+path,{method,cache:'no-store',headers:{Authorization:'Bearer '+G.token,Accept:'application/vnd.github+json','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+  if(!r.ok) throw new Error(r.status===401?'Token ongeldig of verlopen':r.status===404?'Gist niet gevonden (controleer de ID en of het token de gist-rechten heeft)':'GitHub-fout '+r.status);
+  return r.json();
+}
+async function push(){
+  if(!G.token) return;
+  const files={[GF]:{content:JSON.stringify(S,null,2)}};
+  try{
+    if(G.gist) await gh('/gists/'+G.gist,'PATCH',{files});
+    else {const j=await gh('/gists','POST',{description:'Wat zullen we eten? - gegevens',public:false,files});G.gist=j.id;saveG();$('gId').value=G.gist}
+    stat('Gesynchroniseerd om '+new Date().toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'}));
+  }catch(e){stat('Synchroniseren mislukt: '+e.message+'. Je gegevens blijven wel lokaal bewaard.')}
+}
+let tm; function schedulePush(){if(!G.token)return;clearTimeout(tm);stat('Wijzigingen worden opgeslagen…');tm=setTimeout(push,1500)}
+async function pull(){
+  if(!G.token||!G.gist) return;
+  try{
+    const j=await gh('/gists/'+G.gist), f=j.files&&j.files[GF];
+    if(!f) throw new Error('Bestand '+GF+' niet in deze gist');
+    const d=JSON.parse(f.content);
+    S={dishes:d.dishes||[],proposals:d.proposals||[],final:d.final||{}};store(false);
+    stat('Geladen uit GitHub Gist');
+  }catch(e){stat('Laden mislukt: '+e.message)}
+}
+$('gTok').value=G.token;$('gId').value=G.gist;
+$('gSave').onclick=async()=>{
+  G.token=$('gTok').value.trim();G.gist=$('gId').value.trim();
+  if(!G.token){stat('Vul een token in.');return}
+  saveG(); stat('Bezig…');
+  if(G.gist) await pull(); else await push();
+};
+$('gOff').onclick=()=>{G={token:'',gist:''};saveG();$('gTok').value='';$('gId').value='';stat('Losgekoppeld. Je gegevens blijven lokaal bewaard.')};
+if(G.token&&G.gist) pull();
+render();
+</script>
+</body>
+</html>
