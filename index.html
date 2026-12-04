@@ -166,7 +166,7 @@ p.err,.empty.err{background:var(--err);color:#fff;border-radius:14px;padding:9px
     <input type="text" id="pDish" placeholder="Gerecht (kies hierboven of typ zelf)">
     <p class="empty" id="dlgHint"></p>
     <p class="err" id="pErr" role="alert" hidden></p>
-    <div class="row"><button type="button" class="ghost" id="cancel">Annuleren</button><button>Voorstel toevoegen</button></div>
+    <div class="row"><button type="button" class="ghost" id="cancel">Annuleren</button><button id="dlgOk">Voorstel toevoegen</button></div>
   </form>
 </dialog>
 
@@ -202,7 +202,7 @@ function render(){
     const d=new Date(m);d.setDate(m.getDate()+i);const ds=iso(d), past=ds<today;
     return `<article class="day ${ds===today?'today':''} ${past?'past':''}"><h2>${n}<small>${f(d)}</small></h2>`+MEALS.map(([k,l])=>{
       const ps=S.proposals.filter(p=>p.date===ds&&p.meal===k), wins=asArr(S.final[ds+'|'+k]);
-      return `<div class="slot ${ps.length?'vol':'leeg'}"><h3>${ico(k)}${l}</h3>${ps.length?'<ul>'+ps.map(p=>`<li class="p ${wins.includes(p.id)?'win':''}"><span><b>${esc(p.dish)}</b><small>${wins.includes(p.id)?'Bevestigd · ':''}${esc(p.who)}</small></span><span>${parent&&!past?`<button class="pick" data-pick="${p.id}" data-d="${ds}" data-m="${k}">${wins.includes(p.id)?'Ongedaan maken':'Bevestig'}</button>`:''}${past?'':`<button class="x" data-del="${p.id}" aria-label="Verwijder voorstel">×</button>`}</span></li>`).join('')+'</ul>':'<p class="empty">Nog geen voorstel</p>'}${past?'':`<button class="add" data-add="${ds}" data-m="${k}">+ Voorstel</button>`}</div>`}).join('')+'</article>';
+      return `<div class="slot ${ps.length?'vol':'leeg'}"><h3>${ico(k)}${l}</h3>${ps.length?'<ul>'+ps.map(p=>`<li class="p ${wins.includes(p.id)?'win':''}"><span><b>${esc(p.dish)}</b><small>${wins.includes(p.id)?'Bevestigd · ':''}${esc(p.who)}</small></span><span>${parent&&!past?`<button class="pick" data-pick="${p.id}" data-d="${ds}" data-m="${k}">${wins.includes(p.id)?'Ongedaan maken':'Bevestig'}</button>`:''}${past?'':`<button class="x" data-ed="${p.id}" aria-label="Pas voorstel aan">✎</button><button class="x" data-del="${p.id}" aria-label="Verwijder voorstel">×</button>`}</span></li>`).join('')+'</ul>':'<p class="empty">Nog geen voorstel</p>'}${past?'':`<button class="add" data-add="${ds}" data-m="${k}">+ Voorstel</button>`}</div>`}).join('')+'</article>';
   }).join('');
   $('dList').innerHTML=MEALS.map(([k,l])=>{
     const ds=S.dishes.filter(d=>d.cats.includes(k)).sort((a,b)=>a.name.localeCompare(b.name));
@@ -210,16 +210,22 @@ function render(){
   }).join('');
 }
 
+let propEdit=null;
+function openDlg(date,meal,pp){
+  slot={date,meal};propEdit=pp?pp.id:null;
+  const dishes=S.dishes.filter(d=>d.cats.includes(meal)).sort((a,b)=>a.name.localeCompare(b.name,'nl',{sensitivity:'base'}));
+  $('dlgTitle').textContent=(pp?'Aanpassen · ':'')+MEALS.find(x=>x[0]===meal)[1]+' – '+new Date(date+'T12:00').toLocaleDateString('nl-BE',{weekday:'long',day:'numeric',month:'long'});
+  $('dlgChips').innerHTML=dishes.map(d=>`<button type="button" class="chip" data-fill="${esc(d.name)}">${esc(d.name)}</button>`).join('');
+  $('dlgHint').textContent=dishes.length?'':'Nog geen gerechten in deze categorie – typ er zelf een.';
+  $('dlgOk').textContent=pp?'Wijziging opslaan':'Voorstel toevoegen';
+  $('pDish').value=pp?pp.dish:'';$('pErr').hidden=true;$('dlg').showModal();
+}
 document.addEventListener('click',e=>{
   const t=e.target.closest('button'); if(!t) return;
   if(t.dataset.add&&isPast(t.dataset.add))return;
   if(t.dataset.add){ if(!$('who').value.trim()){$('who').focus();showMsg('Kies eerst je naam.');return}
-    slot={date:t.dataset.add,meal:t.dataset.m};
-    const dishes=S.dishes.filter(d=>d.cats.includes(slot.meal)).sort((a,b)=>a.name.localeCompare(b.name,'nl',{sensitivity:'base'}));
-    $('dlgTitle').textContent=MEALS.find(x=>x[0]===slot.meal)[1]+' – '+new Date(slot.date+'T12:00').toLocaleDateString('nl-BE',{weekday:'long',day:'numeric',month:'long'});
-    $('dlgChips').innerHTML=dishes.map(d=>`<button type="button" class="chip" data-fill="${esc(d.name)}">${esc(d.name)}</button>`).join('');
-    $('dlgHint').textContent=dishes.length?'':'Nog geen gerechten in deze categorie – typ er zelf een.';
-    $('pDish').value='';$('pErr').hidden=true;$('dlg').showModal();}
+    openDlg(t.dataset.add,t.dataset.m,null)}
+  if(t.dataset.ed){const pp=S.proposals.find(x=>x.id===t.dataset.ed);if(!pp||isPast(pp.date))return;openDlg(pp.date,pp.meal,pp)}
   if(t.dataset.fill){$('pDish').value=t.dataset.fill}
   if(t.dataset.del){const pid=t.dataset.del;const pp=S.proposals.find(x=>x.id===pid);if(pp&&isPast(pp.date))return;S.proposals=S.proposals.filter(p=>p.id!==pid);for(const k in S.final){S.final[k]=asArr(S.final[k]).filter(x=>x!==pid);if(!S.final[k].length)delete S.final[k]}store()}
   if(t.dataset.rm && confirm('Gerecht verwijderen?')){S.dishes=S.dishes.filter(d=>d.id!==t.dataset.rm);if(editId===t.dataset.rm)stopEdit();store()}
@@ -232,9 +238,12 @@ document.addEventListener('click',e=>{
 });
 $('cancel').onclick=()=>$('dlg').close();
 $('pForm').addEventListener('submit',e=>{
-  const who=$('who').value.trim(), dish=$('pDish').value.trim(); ls('who',who);
+  const who=$('who').value.trim(), dish=$('pDish').value.trim();
   if(!dish){e.preventDefault();$('pErr').textContent='Kies een gerecht of typ er zelf een.';$('pErr').hidden=false;$('pDish').focus();return}
-  S.proposals.push({id:id(),date:slot.date,meal:slot.meal,dish,who});store()
+  const pp=propEdit&&S.proposals.find(x=>x.id===propEdit);
+  if(pp){pp.dish=dish}
+  else{ls('who',who);S.proposals.push({id:id(),date:slot.date,meal:slot.meal,dish,who})}
+  propEdit=null;store()
 });
 $('pDish').addEventListener('input',()=>$('pErr').hidden=true);
 let editId=null;
