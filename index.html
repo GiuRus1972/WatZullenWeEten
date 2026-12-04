@@ -10,8 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#4a0825;--hdr:#3b061e;--card:#5d1237;--inner:rgba(255,255,255,.07);--line:rgba(255,255,255,.16);--ink:#fff;--mute:#e2b8c7;--coral:#f0505f;--coral-h:#ff6a78;--ban:#f7b9b9;--bantx:#4a0825;--field:#fff;--fieldtx:#3a0a1d;--on:#2a0a18;--green:#c7f0d8;--yellow:#fff1b3;--blue:#bfe3ff;--past-bg:#f4eff1;--past-tx:#8c7b84;--bd2:rgba(255,255,255,.85);--navon:#fff;--navontx:#4a0825;--err:#ff3b3b;--ico:#f7b9b9;--dk:#3b061e;--dk-h:#52102f}
-html[data-theme=light]{--bg:#fff4f5;--hdr:#fff;--card:#fff;--inner:#fbeaee;--line:#efc9d3;--ink:#4a0825;--mute:#8d5f70;--bd2:#4a0825;--navon:#4a0825;--navontx:#fff;--past-bg:#f1e6ea;--ico:#f0505f;--dk:#4a0825;--dk-h:#6a1236}
+:root{--bg:#4a0825;--hdr:#3b061e;--card:#5d1237;--inner:rgba(255,255,255,.07);--line:rgba(255,255,255,.16);--ink:#fff;--mute:#e2b8c7;--coral:#f0505f;--coral-h:#ff6a78;--ban:#f7b9b9;--bantx:#4a0825;--field:#fff;--fieldtx:#3a0a1d;--on:#2a0a18;--green:#c7f0d8;--yellow:#fff1b3;--blue:#bfe3ff;--past-bg:#f4eff1;--past-tx:#8c7b84;--bd2:rgba(255,255,255,.85);--navon:#fff;--navontx:#4a0825;--err:#ff3b3b;--edge:rgba(255,255,255,.5);--ico:#f7b9b9;--dk:#3b061e;--dk-h:#52102f}
+html[data-theme=light]{--bg:#fff4f5;--hdr:#fff;--card:#fff;--inner:#fbeaee;--line:#efc9d3;--ink:#4a0825;--mute:#8d5f70;--bd2:#4a0825;--navon:#4a0825;--navontx:#fff;--past-bg:#f1e6ea;--edge:#4a0825;--ico:#f0505f;--dk:#4a0825;--dk-h:#6a1236}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "DM Sans",system-ui,sans-serif}
 .banner{background:var(--ban);color:var(--bantx);text-align:center;font-size:.85rem;font-weight:500;padding:6px 12px;text-transform:capitalize}
@@ -39,10 +39,10 @@ input[type=checkbox]{accent-color:var(--coral);width:18px;height:18px}
 label.me select{width:11em;font-weight:600;border-radius:999px}
 .week{display:grid;gap:16px;grid-template-columns:1fr}
 @media(min-width:960px){.week{grid-template-columns:repeat(7,1fr)}}
-.day{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:12px}
+.day{background:var(--card);border:3px solid var(--edge);border-radius:22px;padding:12px}
 .day h2{margin:0 0 10px;font-size:1.05rem;font-weight:700}
 .day h2 small{color:var(--mute);font-weight:400;margin-left:6px}
-.day.today{border:2px solid var(--coral)}
+.day.today{border:3px solid var(--coral)}
 .day.today h2{display:inline-block;background:var(--coral);color:#fff;border-radius:999px;padding:2px 12px}
 .day.today h2 small{color:#fff}
 .slot{background:var(--inner);border-radius:16px;padding:10px;margin-top:8px}
