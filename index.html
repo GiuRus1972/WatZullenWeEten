@@ -40,6 +40,7 @@ label.me select{width:11em;font-weight:600;border-radius:999px}
 .week{display:grid;gap:16px;grid-template-columns:1fr}
 @media(min-width:960px){.week{grid-template-columns:repeat(7,1fr)}}
 .day{background:var(--card);border:3px solid var(--edge);border-radius:22px;padding:12px}
+.day{scroll-margin-top:12px}
 .day h2{margin:0 0 10px;line-height:1.1}
 .day h2 .dn{display:inline-block;font-size:1.6rem;font-weight:800;letter-spacing:-.01em;color:var(--ico)}
 @media(min-width:960px){.day h2 .dn{font-size:clamp(1.05rem,1.75vw,1.6rem)}}
@@ -211,6 +212,11 @@ function render(){
   }).join('');
 }
 
+function scrollToday(){
+  if(!window.matchMedia('(max-width:959px)').matches||$('vCal').hidden) return;
+  const el=document.querySelector('.day.today'); if(el) el.scrollIntoView({block:'start'});
+}
+try{history.scrollRestoration='manual'}catch{}
 let propEdit=null;
 function openDlg(date,meal,pp){
   slot={date,meal};propEdit=pp?pp.id:null;
@@ -268,7 +274,7 @@ $('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjec
 $('imp').onclick=()=>$('file').click();
 $('file').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!Array.isArray(j.dishes))throw 0;
   if(confirm('Huidige gegevens vervangen door de back-up?')){S={dishes:j.dishes,proposals:j.proposals||[],final:j.final||{}};store()}}catch{showMsg('Dit is geen geldige back-up.')}e.target.value=''};
-$('prev').onclick=()=>{offset--;render()};$('next').onclick=()=>{offset++;render()};$('now').onclick=()=>{offset=0;render()};
+$('prev').onclick=()=>{offset--;render()};$('next').onclick=()=>{offset++;render()};$('now').onclick=()=>{offset=0;render();scrollToday()};
 $('parent').onchange=e=>{if(e.target.checked)askPw('parent');else render()};
 $('who').onchange=e=>ls('who',e.target.value);
 function tab(w){$('vCal').hidden=w!=='cal';$('vDish').hidden=w!=='dish';$('vSet').hidden=w!=='set';$('tCal').setAttribute('aria-pressed',w==='cal');$('tDish').setAttribute('aria-pressed',w==='dish');$('tSet').setAttribute('aria-pressed',w==='set')}
@@ -312,6 +318,7 @@ async function pull(){
     const d=JSON.parse(f.content);
     S={dishes:d.dishes||[],proposals:d.proposals||[],final:d.final||{}};store(false);
     stat('Geladen uit GitHub Gist');
+    if(!window.__scrolled){window.__scrolled=1;scrollToday()}
   }catch(e){stat('Laden mislukt: '+e.message)}
 }
 $('gTok').value=G.token;$('gId').value=G.gist;
@@ -324,6 +331,8 @@ $('gSave').onclick=async()=>{
 $('gOff').onclick=()=>{G={token:'',gist:''};saveG();$('gTok').value='';$('gId').value='';stat('Losgekoppeld. Je gegevens blijven lokaal bewaard.')};
 if(G.token&&G.gist) pull();
 render();
+scrollToday();
+window.addEventListener('load',()=>{if(!window.__scrolled)scrollToday()});
 </script>
 </body>
 </html>
