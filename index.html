@@ -151,7 +151,7 @@ p.err,.empty.err{background:var(--err);color:#fff;border-radius:14px;padding:9px
 
 <dialog id="pwDlg">
   <form id="pwForm">
-    <h2>Instellingen</h2>
+    <h2 id="pwTitle">Instellingen</h2>
     <label for="pw" style="font-weight:600">Wachtwoord</label>
     <input type="password" id="pw" inputmode="numeric" autocomplete="off" style="margin-top:6px">
     <p class="err" id="pwErr" role="alert" hidden>Onjuist wachtwoord.</p>
@@ -259,15 +259,20 @@ $('imp').onclick=()=>$('file').click();
 $('file').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!Array.isArray(j.dishes))throw 0;
   if(confirm('Huidige gegevens vervangen door de back-up?')){S={dishes:j.dishes,proposals:j.proposals||[],final:j.final||{}};store()}}catch{showMsg('Dit is geen geldige back-up.')}e.target.value=''};
 $('prev').onclick=()=>{offset--;render()};$('next').onclick=()=>{offset++;render()};$('now').onclick=()=>{offset=0;render()};
-$('parent').onchange=e=>{ls('parent',e.target.checked?'1':'0');render()};
+$('parent').onchange=e=>{if(e.target.checked)askPw('parent');else render()};
 $('who').onchange=e=>ls('who',e.target.value);
 function tab(w){$('vCal').hidden=w!=='cal';$('vDish').hidden=w!=='dish';$('vSet').hidden=w!=='set';$('tCal').setAttribute('aria-pressed',w==='cal');$('tDish').setAttribute('aria-pressed',w==='dish');$('tSet').setAttribute('aria-pressed',w==='set')}
 $('tTheme').setAttribute('aria-pressed',document.documentElement.dataset.theme==='light');
 $('tTheme').onclick=()=>{const l=document.documentElement.dataset.theme!=='light';document.documentElement.dataset.theme=l?'light':'dark';ls('theme',l?'light':'dark');$('tTheme').setAttribute('aria-pressed',l)};
-$('tCal').onclick=()=>tab('cal');$('tDish').onclick=()=>tab('dish');$('tSet').onclick=()=>{$('pw').value='';$('pwErr').hidden=true;$('pwDlg').showModal();$('pw').focus()};
+$('tCal').onclick=()=>tab('cal');$('tDish').onclick=()=>tab('dish');let pwFor='set',pwOk=false;
+function askPw(t){pwFor=t;pwOk=false;$('pwTitle').textContent=t==='set'?'Instellingen':'Ouder-modus';$('pw').value='';$('pwErr').hidden=true;$('pwDlg').showModal();$('pw').focus()}
+$('tSet').onclick=()=>askPw('set');
 $('pwCancel').onclick=()=>$('pwDlg').close();
-$('pwForm').onsubmit=e=>{e.preventDefault();if($('pw').value==='9999'){$('pwDlg').close();tab('set')}else{$('pwErr').hidden=false;$('pw').select()}};
-$('who').value=ls('who')||'';if(!$('who').value)$('who').value='';$('parent').checked=ls('parent')==='1';
+$('pwDlg').addEventListener('close',()=>{if(pwFor==='parent'&&!pwOk){$('parent').checked=false;render()}});
+$('pwForm').onsubmit=e=>{e.preventDefault();
+  if($('pw').value==='9999'){pwOk=true;$('pwDlg').close();if(pwFor==='set')tab('set');else render()}
+  else{$('pwErr').hidden=false;$('pw').select()}};
+$('who').value=ls('who')||'';if(!$('who').value)$('who').value='';$('parent').checked=false;
 
 // ---- GitHub Gist-synchronisatie ----
 const GF='wat-zullen-we-eten.json';
