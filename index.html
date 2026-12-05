@@ -83,6 +83,7 @@ p.err,.empty.err{background:var(--err);color:#fff;border-radius:14px;padding:9px
 .day.past li.p,.day.past li.p.win{background:var(--past-bg);color:var(--past-tx)}
 .day.past li.p small{color:var(--past-tx);opacity:1}
 .day.past .slot p.empty{background:var(--past-bg);color:var(--past-tx)}
+#note{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:40;max-width:min(92vw,520px);background:var(--dk);color:#fff;border:2px solid var(--coral);border-radius:18px;padding:12px 18px;font-weight:600;text-align:center;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -146,6 +147,8 @@ p.err,.empty.err{background:var(--err);color:#fff;border-radius:14px;padding:9px
       <label class="me" style="margin-top:8px">Gist-ID <input type="text" id="gId" placeholder="leeg laten = nieuwe gist aanmaken" autocomplete="off" style="width:100%"></label>
       <div class="row" style="justify-content:flex-start"><button type="button" id="gSave">Verbinden en synchroniseren</button><button type="button" class="ghost" id="gOff">Loskoppelen</button></div>
       <p class="empty" id="gStat" role="status"></p>
+      <p class="empty" id="gUse" style="white-space:pre-line;margin-top:10px"></p>
+      <div class="row" style="justify-content:flex-start;margin-top:8px"><button type="button" id="uReset">Teller wissen</button></div>
     </div>
   </div>
 </section>
@@ -173,6 +176,7 @@ p.err,.empty.err{background:var(--err);color:#fff;border-radius:14px;padding:9px
 </dialog>
 
 <div id="toast" role="alert" hidden></div>
+<div id="note" role="status" hidden></div>
 <script>
 const MEALS=[['ontbijt','Ontbijt'],['lunch','Lunch'],['avondmaal','Diner']];
 const mealLabel=c=>(MEALS.find(m=>m[0]===c)||[0,c])[1].toLowerCase();
@@ -294,41 +298,114 @@ $('who').value=ls('who')||'';if(!$('who').value)$('who').value='';$('parent').ch
 const GF='wat-zullen-we-eten.json';
 let G={token:'',gist:''}; try{G={...G,...JSON.parse(localStorage.getItem('wzwe-gist')||'{}')}}catch{}
 const saveG=()=>{try{localStorage.setItem('wzwe-gist',JSON.stringify(G))}catch{}};
-const stat=t=>{$('gStat').textContent=t;$('gStat').classList.toggle('err',/mislukt|Vul een/.test(t))};
-async function gh(path,method='GET',body){
-  const r=await fetch('https://api.github.com'+path,{method,cache:'no-store',headers:{Authorization:'Bearer '+G.token,Accept:'application/vnd.github+json','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
-  if(!r.ok) throw new Error(r.status===401?'Token ongeldig of verlopen':r.status===404?'Gist niet gevonden (controleer de ID en of het token de gist-rechten heeft)':'GitHub-fout '+r.status);
-  return r.json();
+const stat=t=>{$('gStat').textContent=t;$('gStat').classList.toggle('err',/mislukt|Vul een|Limiet/.test(t))};
+const clock=ts=>new Date(ts).toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'});
+const nf=n=>Number(n).toLocaleString('nl-BE');
+const U0=()=>({n:0,n304:0,since:Date.now(),lim:null,rem:null,used:null,reset:null});
+let U=U0(); try{U={...U,...JSON.parse(localStorage.getItem('wzwe-gh')||'{}')}}catch{}
+const saveU=()=>{try{localStorage.setItem('wzwe-gh',JSON.stringify(U))}catch{}};
+function showUse(){
+  const l=[];
+  l.push(U.rem!=null?`Resterende aanvragen (alle toestellen samen): ${nf(U.rem)} van ${nf(U.lim)}`+(U.reset?` · teller start opnieuw om ${clock(U.reset*1000)}`:''):'Resterende aanvragen: nog niet bekend. Dit verschijnt na de eerste synchronisatie.');
+  if(U.used!=null) l.push(`Gebruikt in dit uur (alle toestellen samen): ${nf(U.used)}`);
+  l.push(`Uitgevoerd door deze app op dit toestel: ${nf(U.n)} sinds ${new Date(U.since).toLocaleString('nl-BE',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}, waarvan ${nf(U.n304)} zonder wijziging`);
+  $('gUse').textContent=l.join('\n');
+}
+async function ghx(path,method='GET',body,etag){
+  const h={Authorization:'Bearer '+G.token,Accept:'application/vnd.github+json','Content-Type':'application/json'};
+  if(etag) h['If-None-Match']=etag;
+  const r=await fetch('https://api.github.com'+path,{method,cache:'no-store',headers:h,body:body?JSON.stringify(body):undefined});
+  U.n++; if(r.status===304) U.n304++;
+  const g=k=>r.headers.get(k);
+  if(g('x-ratelimit-remaining')!=null){U.rem=+g('x-ratelimit-remaining');U.lim=+g('x-ratelimit-limit');U.used=g('x-ratelimit-used')!=null?+g('x-ratelimit-used'):U.lim-U.rem;U.reset=+g('x-ratelimit-reset')}
+  saveU();showUse();
+  if(r.status===304) return {status:304};
+  if(!r.ok){
+    const limited=r.status===429||(r.status===403&&U.rem===0);
+    const e=new Error(limited?'Limiet van GitHub bereikt':r.status===401?'Token ongeldig of verlopen':r.status===404?'Gist niet gevonden (controleer de ID en of het token de gist-rechten heeft)':'GitHub-fout '+r.status);
+    e.limited=limited; throw e;
+  }
+  return {status:r.status,json:await r.json(),etag:g('etag')};
+}
+const gh=async(p,m,b)=>(await ghx(p,m,b)).json;
+let lastEtag=null,etagOff=false,pushing=false,dirty=false,pauseUntil=0,lastPoll=0;
+const sig=o=>JSON.stringify([o.dishes||[],o.proposals||[],o.final||{}]);
+function showNote(t){const e=$('note');e.textContent=t;e.hidden=false;clearTimeout(showNote.t);showNote.t=setTimeout(()=>e.hidden=true,9000)}
+function announce(old,next){
+  const had=new Set(old.proposals.map(p=>p.id));
+  const add=next.proposals.filter(p=>!had.has(p.id));
+  if(add.length){const p=add[0],dag=new Date(p.date+'T12:00').toLocaleDateString('nl-BE',{weekday:'long'});
+    showNote(`${p.who} stelde ${p.dish} voor (${dag}, ${mealLabel(p.meal)})`+(add.length>1?` en ${add.length-1} andere`:''))}
+  else showNote('De planning is bijgewerkt door een ander toestel');
+}
+function applyRemote(d,notify){
+  const next={dishes:d.dishes||[],proposals:d.proposals||[],final:d.final||{}};
+  if(sig(next)===sig(S)) return false;
+  const old=S; S=next; store(false);
+  if(notify) announce(old,next);
+  return true;
 }
 async function push(){
   if(!G.token) return;
   const files={[GF]:{content:JSON.stringify(S,null,2)}};
+  pushing=true;
   try{
-    if(G.gist) await gh('/gists/'+G.gist,'PATCH',{files});
-    else {const j=await gh('/gists','POST',{description:'Wat zullen we eten? - gegevens',public:false,files});G.gist=j.id;saveG();$('gId').value=G.gist}
-    stat('Gesynchroniseerd om '+new Date().toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'}));
+    let r;
+    if(G.gist) r=await ghx('/gists/'+G.gist,'PATCH',{files});
+    else {r=await ghx('/gists','POST',{description:'Wat zullen we eten? - gegevens',public:false,files});G.gist=r.json.id;saveG();$('gId').value=G.gist}
+    lastEtag=r.etag||null; dirty=false;
+    stat('Gesynchroniseerd om '+clock(Date.now()));
   }catch(e){stat('Synchroniseren mislukt: '+e.message+'. Je gegevens blijven wel lokaal bewaard.')}
+  finally{pushing=false}
 }
-let tm; function schedulePush(){if(!G.token)return;clearTimeout(tm);stat('Wijzigingen worden opgeslagen…');tm=setTimeout(push,1500)}
+let tm; function schedulePush(){if(!G.token)return;dirty=true;clearTimeout(tm);stat('Wijzigingen worden opgeslagen…');tm=setTimeout(push,1500)}
 async function pull(){
   if(!G.token||!G.gist) return;
   try{
-    const j=await gh('/gists/'+G.gist), f=j.files&&j.files[GF];
+    const r=await ghx('/gists/'+G.gist), f=r.json.files&&r.json.files[GF];
     if(!f) throw new Error('Bestand '+GF+' niet in deze gist');
-    const d=JSON.parse(f.content);
-    S={dishes:d.dishes||[],proposals:d.proposals||[],final:d.final||{}};store(false);
+    lastEtag=r.etag||null;
+    applyRemote(JSON.parse(f.content),false);
     stat('Geladen uit GitHub Gist');
     if(!window.__scrolled){window.__scrolled=1;scrollToday()}
   }catch(e){stat('Laden mislukt: '+e.message)}
 }
+async function poll(force){
+  if(!G.token||!G.gist||pushing) return;
+  if(document.hidden&&!force) return;
+  if($('dlg').open||$('pwDlg').open) return;
+  if(Date.now()<pauseUntil) return;
+  if(dirty){await push();return}
+  if(Date.now()-lastPoll<5000) return;
+  lastPoll=Date.now();
+  try{
+    let r;
+    try{r=await ghx('/gists/'+G.gist,'GET',null,etagOff?null:lastEtag)}
+    catch(e){if(e instanceof TypeError&&lastEtag&&!etagOff){etagOff=true;r=await ghx('/gists/'+G.gist)}else throw e}
+    if(r.status===304){stat('Alles up-to-date · gecontroleerd om '+clock(Date.now()));return}
+    lastEtag=r.etag||null;
+    const f=r.json.files&&r.json.files[GF];
+    if(!f) throw new Error('Bestand '+GF+' niet in deze gist');
+    const changed=applyRemote(JSON.parse(f.content),true);
+    stat((changed?'Bijgewerkt':'Alles up-to-date')+' om '+clock(Date.now()));
+  }catch(e){
+    if(e.limited){pauseUntil=U.reset?U.reset*1000:Date.now()+3600e3;stat('Limiet van GitHub bereikt. Automatisch vernieuwen pauzeert tot '+clock(pauseUntil)+'.')}
+    else stat('Vernieuwen mislukt: '+e.message);
+  }
+}
+setInterval(()=>poll(false),30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll(true)});
+window.addEventListener('focus',()=>poll(true));
+$('uReset').onclick=()=>{const k={lim:U.lim,rem:U.rem,used:U.used,reset:U.reset};U={...U0(),...k};saveU();showUse()};
+showUse();
 $('gTok').value=G.token;$('gId').value=G.gist;
 $('gSave').onclick=async()=>{
-  G.token=$('gTok').value.trim();G.gist=$('gId').value.trim();
+  G.token=$('gTok').value.trim();G.gist=$('gId').value.trim();lastEtag=null;dirty=false;
   if(!G.token){stat('Vul een token in.');return}
   saveG(); stat('Bezig…');
   if(G.gist) await pull(); else await push();
 };
-$('gOff').onclick=()=>{G={token:'',gist:''};saveG();$('gTok').value='';$('gId').value='';stat('Losgekoppeld. Je gegevens blijven lokaal bewaard.')};
+$('gOff').onclick=()=>{G={token:'',gist:''};lastEtag=null;dirty=false;saveG();$('gTok').value='';$('gId').value='';stat('Losgekoppeld. Je gegevens blijven lokaal bewaard.')};
 if(G.token&&G.gist) pull();
 render();
 scrollToday();
