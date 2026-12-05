@@ -79,7 +79,8 @@ li.p small{display:block;color:inherit;opacity:.8}
 .dishes{max-width:640px;display:grid;gap:18px}
 .box{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px}
 .cats{display:flex;gap:16px;flex-wrap:wrap;margin:12px 0;font-weight:500}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px;max-height:34vh;overflow:auto}
+.chip.sel{background:var(--coral);border-color:var(--coral);color:#fff}
 .chip{background:var(--inner);color:var(--ink);border:1px solid var(--line);padding:5px 14px}
 .chip:hover{background:var(--coral);border-color:var(--coral);color:#fff}
 .tag{font-size:.78rem;background:var(--inner);border:1px solid var(--line);border-radius:999px;padding:0 9px;color:var(--ink);margin-left:6px}
@@ -187,7 +188,7 @@ p.err,.empty.err{background:var(--err);color:#fff;border-radius:14px;padding:9px
   <form method="dialog" id="pForm">
     <h2 id="dlgTitle"></h2>
     <div class="chips" id="dlgChips"></div>
-    <input type="text" id="pDish" placeholder="Gerecht (kies hierboven of typ zelf)">
+    <input type="text" id="pDish" placeholder="Zoek in de lijst, of typ een nieuw gerecht" autocomplete="off">
     <p class="empty" id="dlgHint"></p>
     <p class="err" id="pErr" role="alert" hidden></p>
     <div class="row"><button type="button" class="ghost" id="cancel">Annuleren</button><button id="dlgOk">Voorstel toevoegen</button></div>
@@ -244,14 +245,21 @@ function scrollToday(){
 }
 try{history.scrollRestoration='manual'}catch{}
 let propEdit=null;
+let dlgDishes=[];
+const norm=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+function renderChips(q){
+  const n=norm(q), cur=norm($('pDish').value);
+  const list=n?dlgDishes.filter(d=>norm(d.name).includes(n)):dlgDishes;
+  $('dlgChips').innerHTML=list.map(d=>`<button type="button" class="chip${norm(d.name)===cur?' sel':''}" data-fill="${esc(d.name)}">${esc(d.name)}</button>`).join('');
+  $('dlgHint').textContent=!dlgDishes.length?'Nog geen gerechten in deze categorie – typ er zelf een.':n?(list.length?`${list.length} van ${dlgDishes.length} gerechten met "${q.trim()}"`:`Geen gerechten met "${q.trim()}". Je kunt het als nieuw gerecht toevoegen.`):'';
+}
 function openDlg(date,meal,pp){
   slot={date,meal};propEdit=pp?pp.id:null;
   const dishes=S.dishes.filter(d=>d.cats.includes(meal)).sort((a,b)=>a.name.localeCompare(b.name,'nl',{sensitivity:'base'}));
   $('dlgTitle').textContent=(pp?'Aanpassen · ':'')+MEALS.find(x=>x[0]===meal)[1]+' – '+new Date(date+'T12:00').toLocaleDateString('nl-BE',{weekday:'long',day:'numeric',month:'long'});
-  $('dlgChips').innerHTML=dishes.map(d=>`<button type="button" class="chip" data-fill="${esc(d.name)}">${esc(d.name)}</button>`).join('');
-  $('dlgHint').textContent=dishes.length?'':'Nog geen gerechten in deze categorie – typ er zelf een.';
+  dlgDishes=dishes;
   $('dlgOk').textContent=pp?'Wijziging opslaan':'Voorstel toevoegen';
-  $('pDish').value=pp?pp.dish:'';$('pErr').hidden=true;$('dlg').showModal();
+  $('pDish').value=pp?pp.dish:'';renderChips('');$('pErr').hidden=true;$('dlg').showModal();
 }
 document.addEventListener('click',e=>{
   const t=e.target.closest('button'); if(!t) return;
@@ -259,7 +267,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.add){ if(!$('who').value.trim()){$('who').focus();showMsg('Kies eerst je naam.');return}
     openDlg(t.dataset.add,t.dataset.m,null)}
   if(t.dataset.ed){const pp=S.proposals.find(x=>x.id===t.dataset.ed);if(!pp||isPast(pp.date))return;openDlg(pp.date,pp.meal,pp)}
-  if(t.dataset.fill){$('pDish').value=t.dataset.fill}
+  if(t.dataset.fill){$('pDish').value=t.dataset.fill;document.querySelectorAll('#dlgChips .chip').forEach(c=>c.classList.toggle('sel',c===t))}
   if(t.dataset.del){const pid=t.dataset.del;const pp=S.proposals.find(x=>x.id===pid);if(pp&&isPast(pp.date))return;S.proposals=S.proposals.filter(p=>p.id!==pid);for(const k in S.final){S.final[k]=asArr(S.final[k]).filter(x=>x!==pid);if(!S.final[k].length)delete S.final[k]}store()}
   if(t.dataset.rm && confirm('Gerecht verwijderen?')){S.dishes=S.dishes.filter(d=>d.id!==t.dataset.rm);if(editId===t.dataset.rm)stopEdit();store()}
   if(t.dataset.edit){const d=S.dishes.find(x=>x.id===t.dataset.edit);if(!d)return;
@@ -278,7 +286,7 @@ $('pForm').addEventListener('submit',e=>{
   else{ls('who',who);S.proposals.push({id:id(),date:slot.date,meal:slot.meal,dish,who})}
   propEdit=null;store()
 });
-$('pDish').addEventListener('input',()=>$('pErr').hidden=true);
+$('pDish').addEventListener('input',()=>{$('pErr').hidden=true;renderChips($('pDish').value)});
 let editId=null;
 function stopEdit(){editId=null;$('dishForm').reset();$('fTitle').textContent='Nieuw gerecht';$('dSubmit').textContent='Gerecht opslaan';$('dCancel').hidden=true;$('dErr').hidden=true}
 $('dCancel').onclick=stopEdit;
