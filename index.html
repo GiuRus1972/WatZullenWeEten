@@ -281,7 +281,8 @@ $('file').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text
 $('prev').onclick=()=>{offset--;render()};$('next').onclick=()=>{offset++;render()};$('now').onclick=()=>{offset=0;render();scrollToday()};
 $('parent').onchange=e=>{if(e.target.checked)askPw('parent');else render()};
 $('who').onchange=e=>ls('who',e.target.value);
-function tab(w){$('vCal').hidden=w!=='cal';$('vDish').hidden=w!=='dish';$('vSet').hidden=w!=='set';$('tCal').setAttribute('aria-pressed',w==='cal');$('tDish').setAttribute('aria-pressed',w==='dish');$('tSet').setAttribute('aria-pressed',w==='set')}
+function tab(w){try{sessionStorage.setItem('wzwe-tab',w);history.scrollRestoration=w==='cal'?'manual':'auto'}catch{}
+  $('vCal').hidden=w!=='cal';$('vDish').hidden=w!=='dish';$('vSet').hidden=w!=='set';$('tCal').setAttribute('aria-pressed',w==='cal');$('tDish').setAttribute('aria-pressed',w==='dish');$('tSet').setAttribute('aria-pressed',w==='set')}
 $('tTheme').setAttribute('aria-pressed',document.documentElement.dataset.theme==='light');
 $('tTheme').onclick=()=>{const l=document.documentElement.dataset.theme!=='light';document.documentElement.dataset.theme=l?'light':'dark';ls('theme',l?'light':'dark');$('tTheme').setAttribute('aria-pressed',l)};
 $('tCal').onclick=()=>tab('cal');$('tDish').onclick=()=>tab('dish');let pwFor='set',pwOk=false;
@@ -407,6 +408,7 @@ $('gSave').onclick=async()=>{
 };
 $('gOff').onclick=()=>{G={token:'',gist:''};lastEtag=null;dirty=false;saveG();$('gTok').value='';$('gId').value='';stat('Losgekoppeld. Je gegevens blijven lokaal bewaard.')};
 if(G.token&&G.gist) pull();
+try{const t=sessionStorage.getItem('wzwe-tab');if(t==='dish'||t==='set')tab(t)}catch{}
 render();
 scrollToday();
 window.addEventListener('load',()=>{if(!window.__scrolled)scrollToday()});
