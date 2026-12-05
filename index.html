@@ -42,6 +42,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 main{max-width:1300px;margin:0 auto;padding:20px 16px 48px}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:20px}
 .bar .sp{flex:1}
+.bar strong.cur{background:var(--coral);border-color:var(--coral);color:#fff}
 .bar strong{font-weight:700;background:var(--inner);border:1px solid var(--line);border-radius:999px;padding:6px 16px}
 label.me{display:flex;gap:8px;align-items:center;font-weight:500}
 input[type=text],input[type=password],select{font:inherit;padding:9px 14px;border:1.5px solid transparent;border-radius:12px;background:var(--field);color:var(--fieldtx);width:100%}
@@ -217,10 +218,12 @@ const isPast=ds=>ds<iso(new Date());
 function monday(o){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7)+o*7);return d}
 
 function render(){
+  try{sessionStorage.setItem('wzwe-week',offset);history.scrollRestoration=(!$('vCal').hidden&&offset===0)?'manual':'auto'}catch{}
   $('banner').textContent='Vandaag · '+new Date().toLocaleDateString('nl-BE',{weekday:'long',day:'numeric',month:'long'});
   const m=monday(offset), end=new Date(m);end.setDate(m.getDate()+6);
   const f=d=>d.toLocaleDateString('nl-BE',{day:'numeric',month:'short'});
   $('weekLabel').textContent=`${f(m)} – ${f(end)}`;
+  $('weekLabel').classList.toggle('cur',offset===0);
   const parent=$('parent').checked, today=iso(new Date());
   $('week').innerHTML=DAYS.map((n,i)=>{
     const d=new Date(m);d.setDate(m.getDate()+i);const ds=iso(d), past=ds<today;
@@ -235,6 +238,7 @@ function render(){
 }
 
 function scrollToday(){
+  if(offset!==0) return;
   if(!window.matchMedia('(max-width:959px)').matches||$('vCal').hidden) return;
   const el=document.querySelector('.day.today'); if(el) el.scrollIntoView({block:'start'});
 }
@@ -299,7 +303,7 @@ $('file').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text
 $('prev').onclick=()=>{offset--;render()};$('next').onclick=()=>{offset++;render()};$('now').onclick=()=>{offset=0;render();scrollToday()};
 $('parent').onchange=e=>{if(e.target.checked)askPw('parent');else render()};
 $('who').onchange=e=>ls('who',e.target.value);
-function tab(w){try{sessionStorage.setItem('wzwe-tab',w);history.scrollRestoration=w==='cal'?'manual':'auto'}catch{}
+function tab(w){try{sessionStorage.setItem('wzwe-tab',w);history.scrollRestoration=(w==='cal'&&offset===0)?'manual':'auto'}catch{}
   $('vCal').hidden=w!=='cal';$('vDish').hidden=w!=='dish';$('vSet').hidden=w!=='set';$('tCal').setAttribute('aria-pressed',w==='cal');$('tDish').setAttribute('aria-pressed',w==='dish');$('tSet').setAttribute('aria-pressed',w==='set')}
 $('tTheme').setAttribute('aria-pressed',document.documentElement.dataset.theme==='light');
 $('tTheme').onclick=()=>{const l=document.documentElement.dataset.theme!=='light';document.documentElement.dataset.theme=l?'light':'dark';ls('theme',l?'light':'dark');$('tTheme').setAttribute('aria-pressed',l)};
@@ -426,6 +430,7 @@ $('gSave').onclick=async()=>{
 };
 $('gOff').onclick=()=>{G={token:'',gist:''};lastEtag=null;dirty=false;saveG();$('gTok').value='';$('gId').value='';stat('Losgekoppeld. Je gegevens blijven lokaal bewaard.')};
 if(G.token&&G.gist) pull();
+try{offset=parseInt(sessionStorage.getItem('wzwe-week'),10)||0}catch{}
 try{const t=sessionStorage.getItem('wzwe-tab');if(t==='dish'||t==='set')tab(t)}catch{}
 render();
 scrollToday();
