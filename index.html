@@ -15,19 +15,30 @@ html[data-theme=light]{--bg:#fff4f5;--hdr:#fff;--card:#fff;--inner:#fbeaee;--lin
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "DM Sans",system-ui,sans-serif}
 .banner{background:var(--ban);color:var(--bantx);text-align:center;font-size:.85rem;font-weight:500;padding:6px 12px;text-transform:capitalize}
-header{background:var(--hdr);border-bottom:1px solid var(--line);padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between}
+header{background:var(--hdr);padding:14px 20px 0}
+.hrow{display:flex;flex-wrap:nowrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.hrow .brand{min-width:0}
+#tTheme{margin-left:auto;flex:none;width:44px;height:44px;padding:0;display:grid;place-items:center}
+#tTheme .ti{width:22px;height:22px}
+#tTheme .i-moon{display:none}
+html[data-theme=light] #tTheme .i-sun{display:none}
+html[data-theme=light] #tTheme .i-moon{display:block}
+@media(max-width:420px){h1{font-size:1.2rem}.brand{gap:10px}.brand svg{width:40px;height:40px}}
 h1{margin:0;font-size:1.5rem;font-weight:700;letter-spacing:-.02em}
 .brand{display:flex;align-items:center;gap:12px}
 .brand svg{width:46px;height:46px;flex:none;border-radius:14px}
-nav{display:flex;flex-wrap:wrap;gap:8px}
-@media(max-width:640px){nav{width:100%;display:grid;grid-template-columns:1fr 1fr}nav button{padding:10px 6px}}
+nav.tabs{display:flex;gap:4px;align-items:flex-end}
+nav.tabs button{display:flex;align-items:center;gap:7px;border:0;border-radius:14px 14px 0 0;background:var(--inner);color:var(--mute);padding:10px 18px 9px;font-weight:600;transition:background .15s,color .15s}
+nav.tabs button:hover{background:var(--line);color:var(--ink)}
+nav.tabs button[aria-pressed=true]{background:var(--bg);color:var(--ink);padding-bottom:11px;margin-bottom:-1px}
+nav.tabs .ti{width:18px;height:18px;flex:none}
+@media(max-width:640px){nav.tabs{width:100%}nav.tabs button{flex:1;justify-content:center;gap:5px;padding:10px 4px 9px;font-size:.85rem}nav.tabs .ti{width:16px;height:16px}}
 button{font:inherit;font-weight:600;cursor:pointer;border:1.5px solid var(--coral);border-radius:999px;padding:8px 18px;background:var(--coral);color:#fff;transition:background .15s,transform .08s}
 button:hover{background:var(--coral-h);border-color:var(--coral-h)}
 button:active{transform:scale(.97)}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ban);outline-offset:2px}
-.ghost,nav button{background:transparent;color:var(--ink);border-color:var(--bd2)}
-.ghost:hover,nav button:hover{background:var(--inner);border-color:var(--bd2)}
-nav button[aria-pressed=true]{background:var(--navon);color:var(--navontx);border-color:var(--navon)}
+.ghost{background:transparent;color:var(--ink);border-color:var(--bd2)}
+.ghost:hover{background:var(--inner);border-color:var(--bd2)}
 main{max-width:1300px;margin:0 auto;padding:20px 16px 48px}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:20px}
 .bar .sp{flex:1}
@@ -92,18 +103,25 @@ p.err,.empty.err{background:var(--err);color:#fff;border-radius:14px;padding:9px
 <symbol id="i-ontbijt" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 22H32V30Q32 38 24 38H18Q10 38 10 30Z"/><path d="M32 24H35Q39 24 39 28Q39 32 35 32H32"/><path d="M7 42H35"/><path d="M16 17Q13 13 16 9"/><path d="M24 17Q21 13 24 9"/></g></symbol>
 <symbol id="i-lunch" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 22Q9 10 24 10Q39 10 39 22Z"/><path d="M8 27Q12 24 16 27T24 27T32 27T40 27"/><rect x="9" y="30" width="30" height="5" rx="2.5"/><path d="M9 38H39Q39 43 34 43H14Q9 43 9 38Z"/></g><g fill="currentColor"><circle cx="18" cy="16" r="1.3"/><circle cx="24" cy="14" r="1.3"/><circle cx="30" cy="16" r="1.3"/></g></symbol>
 <symbol id="i-avondmaal" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 34Q8 14 24 14Q40 14 40 34Z"/><circle cx="24" cy="10" r="3"/><path d="M5 38H43"/><path d="M14 29Q15 22 21 19"/></g></symbol>
+<symbol id="t-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></symbol>
+<symbol id="t-moon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></g></symbol>
+<symbol id="t-cal" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M16 3v4M8 3v4M4 11h16"/></g></symbol>
+<symbol id="t-dish" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v7a2 2 0 0 0 2 2v9M10 3v7a2 2 0 0 1-2 2M18 21V3c-2.5 1.5-4 4.5-4 8h4"/></g></symbol>
+<symbol id="t-set" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></g></symbol>
 </defs></svg>
 <div class="banner" id="banner"></div>
 <header>
+  <div class="hrow">
   <div class="brand">
     <svg viewBox="0 0 120 120" role="img" aria-label="Logo: bord met vork en lepel"><rect width="120" height="120" rx="14" fill="#f0505f"/><circle cx="60" cy="60" r="34" fill="#fff" stroke="#4a0825" stroke-width="4"/><circle cx="60" cy="60" r="24" fill="none" stroke="#f7b9b9" stroke-width="2"/><text x="60" y="72" text-anchor="middle" font-size="34" font-weight="700" fill="#f0505f" font-family="DM Sans,system-ui,sans-serif">?</text><path d="M10 28V44Q10 51 16 51Q22 51 22 44V28M16 28V51M16 51V94" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><ellipse cx="106" cy="40" rx="7" ry="11" fill="none" stroke="#fff" stroke-width="3"/><path d="M106 51V94" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
     <h1>Wat zullen we eten?</h1>
   </div>
-  <nav>
-    <button id="tCal" aria-pressed="true">Weekkalender</button>
-    <button id="tDish" aria-pressed="false">Gerechten</button>
-    <button id="tSet" aria-pressed="false">Instellingen</button>
-    <button id="tTheme" aria-pressed="false">Lichte modus</button>
+  <button id="tTheme" class="ghost" aria-pressed="false" aria-label="Wissel tussen donkere en lichte modus" title="Donker of licht"><svg class="ti i-sun" aria-hidden="true"><use href="#t-sun"/></svg><svg class="ti i-moon" aria-hidden="true"><use href="#t-moon"/></svg></button>
+  </div>
+  <nav class="tabs" aria-label="Pagina's">
+    <button id="tCal" aria-pressed="true"><svg class="ti" aria-hidden="true"><use href="#t-cal"/></svg>Kalender</button>
+    <button id="tDish" aria-pressed="false"><svg class="ti" aria-hidden="true"><use href="#t-dish"/></svg>Gerechten</button>
+    <button id="tSet" aria-pressed="false"><svg class="ti" aria-hidden="true"><use href="#t-set"/></svg>Instellingen</button>
   </nav>
 </header>
 <main>
